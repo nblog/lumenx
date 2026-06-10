@@ -3350,8 +3350,9 @@
         },
         "promptExtend": false,
         "resolution": {
-          "default": "720p",
+          "default": "1080p",
           "options": [
+            "480p",
             "720p",
             "1080p"
           ]
@@ -3438,8 +3439,9 @@
         },
         "promptExtend": false,
         "resolution": {
-          "default": "720p",
+          "default": "1080p",
           "options": [
+            "480p",
             "720p",
             "1080p"
           ]
@@ -3521,8 +3523,9 @@
         },
         "promptExtend": false,
         "resolution": {
-          "default": "720p",
+          "default": "1080p",
           "options": [
+            "480p",
             "720p",
             "1080p"
           ]
@@ -6539,8 +6542,9 @@
         },
         "promptExtend": false,
         "resolution": {
-          "default": "720p",
+          "default": "1080p",
           "options": [
+            "480p",
             "720p",
             "1080p"
           ]
@@ -6635,8 +6639,9 @@
         },
         "promptExtend": false,
         "resolution": {
-          "default": "720p",
+          "default": "1080p",
           "options": [
+            "480p",
             "720p",
             "1080p"
           ]
@@ -6726,8 +6731,9 @@
         },
         "promptExtend": false,
         "resolution": {
-          "default": "720p",
+          "default": "1080p",
           "options": [
+            "480p",
             "720p",
             "1080p"
           ]

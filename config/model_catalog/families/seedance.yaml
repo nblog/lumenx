@@ -57,8 +57,8 @@ models:
           prompt:
             maxLength: 2000
           resolution:
-            options: [720p, 1080p]
-            default: 720p
+            options: [480p, 720p, 1080p]
+            default: 1080p
           seed: true
           negativePrompt: false
           promptExtend: false
@@ -83,8 +83,8 @@ models:
           prompt:
             maxLength: 2000
           resolution:
-            options: [720p, 1080p]
-            default: 720p
+            options: [480p, 720p, 1080p]
+            default: 1080p
           seed: true
           negativePrompt: false
           promptExtend: false
@@ -113,8 +113,8 @@ models:
           prompt:
             maxLength: 2000
           resolution:
-            options: [720p, 1080p]
-            default: 720p
+            options: [480p, 720p, 1080p]
+            default: 1080p
           seed: true
           negativePrompt: false
           promptExtend: false
