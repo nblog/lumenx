@@ -45,7 +45,11 @@ export function runNextDev(args = process.argv.slice(2)) {
       (index > 0 && (args[index - 1] === "--port" || args[index - 1] === "-p")),
   );
   const resolvedArgs = [
-    ...(hasExplicitHostArg ? [] : ["--hostname", env.HOST || "0.0.0.0"]),
+    // Default to dual-stack "::" so the dev server accepts both IPv4 and IPv6
+    // connections. On WSL/Linux (bindv6only=0) this also serves IPv4 clients,
+    // which avoids "localhost" failing when it resolves to IPv6 ::1 while the
+    // server only listens on IPv4 0.0.0.0.
+    ...(hasExplicitHostArg ? [] : ["--hostname", env.HOST || "::"]),
     ...(hasExplicitPortArg ? [] : ["--port", env.PORT || "3008"]),
     ...args,
   ];
