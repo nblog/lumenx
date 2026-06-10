@@ -2,7 +2,7 @@ import os
 import time
 from typing import Dict, Any, List
 from .models import StoryboardFrame, Character, Scene, Prop, GenerationStatus, ImageAsset, ImageVariant
-from ...models.image import WanxImageModel
+from ...models.image import ImageGenModel, WanxImageModel
 from ...utils import get_logger
 from ...utils.oss_utils import is_object_key
 
@@ -12,7 +12,25 @@ class StoryboardGenerator:
     def __init__(self, config: Dict[str, Any] = None):
         self.config = config or {}
         self.model = WanxImageModel(self.config.get('model', {}))
+        self._mulerouter_image_model = None
+        self._routin_image_model = None
         self.output_dir = self.config.get('output_dir', 'output/storyboard')
+
+    def _get_model_for(self, model_name: str) -> "ImageGenModel":
+        """Route storyboard image rendering to the correct adapter."""
+        if model_name and model_name.startswith("gpt-image"):
+            from ...models.routin import RoutinImageModel, should_use_routin_image_backend
+
+            if should_use_routin_image_backend():
+                if self._routin_image_model is None:
+                    self._routin_image_model = RoutinImageModel({})
+                return self._routin_image_model
+
+            if self._mulerouter_image_model is None:
+                from ...models.mulerouter import MuleRouterImageModel
+                self._mulerouter_image_model = MuleRouterImageModel({})
+            return self._mulerouter_image_model
+        return self.model
 
     def generate_storyboard(self, script: Any) -> Any:
         """Generates images for all frames in the storyboard."""
@@ -172,8 +190,17 @@ class StoryboardGenerator:
                 
                 # Use I2I if reference images are available
                 # Pass collected asset paths to model
-                logger.info(f"[Storyboard] Calling model.generate with {len(asset_ref_paths)} reference images using model {model_name or 'default'}")
-                self.model.generate(prompt, output_path, ref_image_paths=asset_ref_paths, size=effective_size, model_name=model_name)
+                logger.info(
+                    f"[Storyboard] Calling model.generate with {len(asset_ref_paths)} "
+                    f"reference images using model {model_name or 'default'}"
+                )
+                self._get_model_for(model_name).generate(
+                    prompt,
+                    output_path,
+                    ref_image_paths=asset_ref_paths,
+                    size=effective_size,
+                    model_name=model_name,
+                )
                 
                 # Store relative path for frontend serving
                 rel_path = os.path.relpath(output_path, "output")

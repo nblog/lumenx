@@ -94,6 +94,7 @@ output/
 static/
 
 # Internal development tools (not for public repo)
+.agents/skills/
 .agent/
 .claude/
 !.claude/

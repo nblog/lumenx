@@ -1,7 +1,7 @@
 """Playground service layer -- orchestrates AI generation by delegating to existing model adapters.
 
 Routes based on model_id to the appropriate adapter (WanxModel, KlingModel,
-ViduModel, MuleRouterVideoModel/ImageModel, WanxImageModel).  Mirrors the
+ViduModel, MuleRouter/Routin adapters, WanxImageModel).  Mirrors the
 routing logic in ``src/apps/comic_gen/pipeline.py:process_video_task()``.
 """
 
@@ -66,6 +66,8 @@ class PlaygroundService:
         self._vidu_model = None
         self._mulerouter_video_model = None
         self._mulerouter_image_model = None
+        self._routin_video_model = None
+        self._routin_image_model = None
 
     # ------------------------------------------------------------------
     # Public API
@@ -178,7 +180,7 @@ class PlaygroundService:
 
             try:
                 if model_lower.startswith("gpt-image"):
-                    self._generate_image_mulerouter(gen, out_path, idx)
+                    self._generate_image_gpt_image(gen, out_path, idx)
                 else:
                     self._generate_image_wanx(gen, out_path, idx)
 
@@ -225,7 +227,55 @@ class PlaygroundService:
             **kwargs,
         )
 
-    def _generate_image_mulerouter(self, gen: PlaygroundGeneration, out_path: str, _idx: int) -> None:
+    def _generate_image_gpt_image(
+        self,
+        gen: PlaygroundGeneration,
+        out_path: str,
+        idx: int,
+    ) -> None:
+        """Delegate GPT Image generation to Routin or MuleRouter."""
+        from ...models.routin import should_use_routin_image_backend
+
+        if should_use_routin_image_backend():
+            self._generate_image_routin(gen, out_path, idx)
+            return
+        self._generate_image_mulerouter(gen, out_path, idx)
+
+    def _generate_image_routin(
+        self,
+        gen: PlaygroundGeneration,
+        out_path: str,
+        _idx: int,
+    ) -> None:
+        """Delegate to :class:`RoutinImageModel`."""
+        from ...models.routin import RoutinImageModel
+
+        if self._routin_image_model is None:
+            self._routin_image_model = RoutinImageModel({})
+
+        params = gen.parameters
+        kwargs = {
+            "model_name": gen.model_id,
+            "size": params.get("size", "1024x1024"),
+            "quality": params.get("quality", "high"),
+            "n": 1,
+        }
+
+        if gen.mode == PlaygroundMode.I2I and gen.input_media:
+            kwargs["ref_image_paths"] = list(gen.input_media)
+
+        self._routin_image_model.generate(
+            prompt=gen.prompt,
+            output_path=out_path,
+            **kwargs,
+        )
+
+    def _generate_image_mulerouter(
+        self,
+        gen: PlaygroundGeneration,
+        out_path: str,
+        _idx: int,
+    ) -> None:
         """Delegate to :class:`MuleRouterImageModel` (GPT-Image-2)."""
         from ...models.mulerouter import MuleRouterImageModel
 
@@ -265,7 +315,7 @@ class PlaygroundService:
 
             try:
                 if model_lower.startswith("seedance"):
-                    self._generate_video_mulerouter(gen, out_path)
+                    self._generate_video_seedance(gen, out_path)
                 elif model_lower.startswith("kling"):
                     self._generate_video_kling(gen, out_path)
                 elif model_lower.startswith("vidu") or model_lower.startswith("viduq"):
@@ -328,6 +378,47 @@ class PlaygroundService:
             output_path=out_path,
             img_path=img_path,
             img_url=img_url,
+            **kwargs,
+        )
+
+    def _generate_video_seedance(self, gen: PlaygroundGeneration, out_path: str) -> None:
+        """Delegate Seedance generation to Routin or MuleRouter."""
+        from ...models.routin import should_use_routin_video_backend
+
+        if should_use_routin_video_backend(gen.model_id):
+            self._generate_video_routin(gen, out_path)
+            return
+        self._generate_video_mulerouter(gen, out_path)
+
+    def _generate_video_routin(self, gen: PlaygroundGeneration, out_path: str) -> None:
+        """Delegate to :class:`RoutinVideoModel`."""
+        from ...models.routin import RoutinVideoModel
+
+        if self._routin_video_model is None:
+            self._routin_video_model = RoutinVideoModel({})
+
+        params = gen.parameters
+        img_path, img_url = self._resolve_first_input_media(gen)
+
+        kwargs = {
+            "model": gen.model_id,
+            "duration": params.get("duration", 5),
+            "resolution": params.get("resolution", "1080p"),
+            "aspect_ratio": params.get("aspect_ratio", "16:9"),
+            "seed": params.get("seed"),
+            "watermark": params.get("watermark", False),
+            "generate_audio": params.get("generate_audio", params.get("audio")),
+        }
+
+        if gen.mode == PlaygroundMode.R2V and gen.input_media:
+            kwargs["generation_mode"] = "r2v"
+            kwargs["ref_image_urls"] = list(gen.input_media)
+
+        self._routin_video_model.generate(
+            prompt=gen.prompt,
+            output_path=out_path,
+            img_url=img_url,
+            img_path=img_path,
             **kwargs,
         )
 

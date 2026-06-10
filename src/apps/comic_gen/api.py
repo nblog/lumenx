@@ -897,6 +897,9 @@ class EnvConfig(ProviderRoutingConfig):
     KLING_SECRET_KEY: Optional[str] = None
     VIDU_API_KEY: Optional[str] = None
     MULEROUTER_API_KEY: Optional[str] = None
+    ROUTIN_API_KEY: Optional[str] = None
+    GPT_IMAGE_PROVIDER: Optional[str] = None
+    SEEDANCE_PROVIDER: Optional[str] = None
     endpoint_overrides: Dict[str, str] = Field(default_factory=dict)
 
 
@@ -3579,6 +3582,9 @@ def get_env_config():
             "KLING_SECRET_KEY": os.getenv("KLING_SECRET_KEY", ""),
             "VIDU_API_KEY": os.getenv("VIDU_API_KEY", ""),
             "MULEROUTER_API_KEY": os.getenv("MULEROUTER_API_KEY", ""),
+            "ROUTIN_API_KEY": os.getenv("ROUTIN_API_KEY", ""),
+            "GPT_IMAGE_PROVIDER": os.getenv("GPT_IMAGE_PROVIDER", ""),
+            "SEEDANCE_PROVIDER": os.getenv("SEEDANCE_PROVIDER", ""),
             "MULERUN_CLI_LOGGED_IN": _check_mulerun_cli_status(),
             "KLING_PROVIDER_MODE": _normalize_provider_mode(os.getenv("KLING_PROVIDER_MODE")),
             "VIDU_PROVIDER_MODE": _normalize_provider_mode(os.getenv("VIDU_PROVIDER_MODE")),

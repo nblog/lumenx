@@ -77,6 +77,7 @@ class ComicGenPipeline:
         self._kling_model = None
         self._vidu_model = None
         self._mulerouter_video_model = None
+        self._routin_video_model = None
 
         # Pre-download Demucs model in background so first dub request is fast
         self._demucs_ready = threading.Event()
@@ -3105,8 +3106,17 @@ class ComicGenPipeline:
             model_name = task.model or ""
             model_name_lower = model_name.lower()
             backend = self._resolve_video_backend(model_name)
+            use_seedance = model_name_lower.startswith(
+                ("seedance", "doubao-seedance", "routin/seedance")
+            )
+            use_routin = False
+            if use_seedance:
+                from ...models.routin import should_use_routin_video_backend
+
+                use_routin = should_use_routin_video_backend(model_name)
             use_vendor_kling = backend == "vendor" and (
-                model_name_lower.startswith("kling-") or model_name_lower.startswith("kling/kling-")
+                model_name_lower.startswith("kling-")
+                or model_name_lower.startswith("kling/kling-")
             )
             use_vendor_vidu = backend == "vendor" and (
                 model_name_lower.startswith("vidu")
@@ -3114,11 +3124,34 @@ class ComicGenPipeline:
                 or model_name_lower.startswith("viduq3")
                 or model_name_lower.startswith("vidu/vidu")
             )
-            use_mulerouter = backend == "mulerouter" and (
-                model_name_lower.startswith("seedance")
-            )
+            use_mulerouter = not use_routin and backend == "mulerouter" and use_seedance
 
-            if use_mulerouter:
+            if use_routin:
+                if self._routin_video_model is None:
+                    from ...models.routin import RoutinVideoModel
+                    self._routin_video_model = RoutinVideoModel({})
+                video_path, _ = self._routin_video_model.generate(
+                    prompt=task.prompt,
+                    output_path=output_path,
+                    img_url=img_url,
+                    img_path=img_path,
+                    duration=task.duration,
+                    resolution=task.resolution,
+                    aspect_ratio=task.ratio or "16:9",
+                    seed=task.seed,
+                    watermark=(
+                        bool(task.watermark) if task.watermark is not None else False
+                    ),
+                    generate_audio=final_generate_audio,
+                    generation_mode=task.generation_mode,
+                    ref_image_urls=(
+                        task.reference_image_urls
+                        if task.generation_mode == "r2v"
+                        else None
+                    ),
+                    model=task.model,
+                )
+            elif use_mulerouter:
                 if self._mulerouter_video_model is None:
                     from ...models.mulerouter import MuleRouterVideoModel
                     self._mulerouter_video_model = MuleRouterVideoModel({})
