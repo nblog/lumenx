@@ -29,6 +29,14 @@ export function buildNextDevEnv(
 export function runNextDev(args = process.argv.slice(2)) {
   const env = buildNextDevEnv();
   const nextEntry = path.resolve("node_modules", "next", "dist", "bin", "next");
+  const hasExplicitHostArg = args.some(
+    (arg, index) =>
+      arg === "--hostname" ||
+      arg === "-H" ||
+      arg.startsWith("--hostname=") ||
+      (index > 0 &&
+        (args[index - 1] === "--hostname" || args[index - 1] === "-H")),
+  );
   const hasExplicitPortArg = args.some(
     (arg, index) =>
       arg === "--port" ||
@@ -36,9 +44,11 @@ export function runNextDev(args = process.argv.slice(2)) {
       arg.startsWith("--port=") ||
       (index > 0 && (args[index - 1] === "--port" || args[index - 1] === "-p")),
   );
-  const resolvedArgs = hasExplicitPortArg
-    ? args
-    : ["--port", env.PORT || "3008", ...args];
+  const resolvedArgs = [
+    ...(hasExplicitHostArg ? [] : ["--hostname", env.HOST || "0.0.0.0"]),
+    ...(hasExplicitPortArg ? [] : ["--port", env.PORT || "3008"]),
+    ...args,
+  ];
 
   if (env.WATCHPACK_POLLING === "true") {
     console.log(
