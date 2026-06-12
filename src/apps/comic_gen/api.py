@@ -41,6 +41,7 @@ from .models import (
     PromptConfig,
     ProviderBackend,
     ProviderRoutingConfig,
+    RouterProviderMode,
     Script,
     Series,
     StoryboardFrame,
@@ -898,8 +899,6 @@ class EnvConfig(ProviderRoutingConfig):
     VIDU_API_KEY: Optional[str] = None
     MULEROUTER_API_KEY: Optional[str] = None
     ROUTIN_API_KEY: Optional[str] = None
-    GPT_IMAGE_PROVIDER: Optional[str] = None
-    SEEDANCE_PROVIDER: Optional[str] = None
     endpoint_overrides: Dict[str, str] = Field(default_factory=dict)
 
 
@@ -908,6 +907,38 @@ def _normalize_provider_mode(value: Optional[str]) -> str:
     if normalized in (ProviderBackend.DASHSCOPE.value, ProviderBackend.VENDOR.value):
         return normalized
     return ProviderBackend.DASHSCOPE.value
+
+
+def _normalize_router_provider_mode(value: Optional[str]) -> str:
+    normalized = (value or "").strip().lower()
+    if normalized in ("routin", "routinai"):
+        return RouterProviderMode.ROUTIN.value
+    if normalized in (
+        RouterProviderMode.MULEROUTER.value,
+        "mulerun",
+        "proxy",
+        "openai",
+        "native",
+        "dashscope",
+    ):
+        return RouterProviderMode.MULEROUTER.value
+    return RouterProviderMode.MULEROUTER.value
+
+
+def _resolve_router_provider_mode(
+    *keys: str,
+    routin_key_names: tuple[str, ...] = ("ROUTIN_API_KEY", "ARK_API_KEY"),
+    non_routin_key_names: tuple[str, ...] = ("MULEROUTER_API_KEY",),
+) -> str:
+    for key in keys:
+        value = os.getenv(key)
+        if value:
+            return _normalize_router_provider_mode(value)
+    has_routin_key = any(bool(os.getenv(key)) for key in routin_key_names)
+    has_non_routin_key = any(bool(os.getenv(key)) for key in non_routin_key_names)
+    if has_routin_key and not has_non_routin_key:
+        return RouterProviderMode.ROUTIN.value
+    return RouterProviderMode.MULEROUTER.value
 
 
 def get_user_config_path() -> str:
@@ -1036,7 +1067,7 @@ def update_env_config(config: EnvConfig):
         for key, value in raw_config.items():
             if value is None:
                 continue
-            if isinstance(value, ProviderBackend):
+            if isinstance(value, (ProviderBackend, RouterProviderMode)):
                 config_dict[key] = value.value
             else:
                 config_dict[key] = value
@@ -3582,13 +3613,23 @@ def get_env_config():
             "KLING_SECRET_KEY": os.getenv("KLING_SECRET_KEY", ""),
             "VIDU_API_KEY": os.getenv("VIDU_API_KEY", ""),
             "MULEROUTER_API_KEY": os.getenv("MULEROUTER_API_KEY", ""),
-            "ROUTIN_API_KEY": os.getenv("ROUTIN_API_KEY", ""),
-            "GPT_IMAGE_PROVIDER": os.getenv("GPT_IMAGE_PROVIDER", ""),
-            "SEEDANCE_PROVIDER": os.getenv("SEEDANCE_PROVIDER", ""),
+            "ROUTIN_API_KEY": os.getenv("ROUTIN_API_KEY", "") or os.getenv("ARK_API_KEY", ""),
             "MULERUN_CLI_LOGGED_IN": _check_mulerun_cli_status(),
             "KLING_PROVIDER_MODE": _normalize_provider_mode(os.getenv("KLING_PROVIDER_MODE")),
             "VIDU_PROVIDER_MODE": _normalize_provider_mode(os.getenv("VIDU_PROVIDER_MODE")),
             "PIXVERSE_PROVIDER_MODE": _normalize_provider_mode(os.getenv("PIXVERSE_PROVIDER_MODE")),
+            "GPT_IMAGE_PROVIDER_MODE": _resolve_router_provider_mode(
+                "GPT_IMAGE_PROVIDER_MODE",
+                "ROUTIN_IMAGE_PROVIDER",
+                "GPT_IMAGE_PROVIDER",
+                "OPENAI_IMAGE_PROVIDER",
+                non_routin_key_names=("MULEROUTER_API_KEY", "OPENAI_API_KEY"),
+            ),
+            "SEEDANCE_PROVIDER_MODE": _resolve_router_provider_mode(
+                "SEEDANCE_PROVIDER_MODE",
+                "ROUTIN_VIDEO_PROVIDER",
+                "SEEDANCE_PROVIDER",
+            ),
             "endpoint_overrides": endpoint_overrides,
         }
     except Exception as e:

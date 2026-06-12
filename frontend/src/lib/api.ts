@@ -27,6 +27,7 @@ const getApiUrl = (): string => {
 export const API_URL = getApiUrl();
 
 export type ProviderMode = "dashscope" | "vendor";
+export type RouterProviderMode = "mulerouter" | "routin";
 
 /**
  * PR-3g #3 · TTS voice metadata returned by GET /voices.
@@ -75,11 +76,16 @@ export interface EnvConfigPayload {
     KLING_PROVIDER_MODE?: ProviderMode;
     VIDU_PROVIDER_MODE?: ProviderMode;
     PIXVERSE_PROVIDER_MODE?: ProviderMode;
+    GPT_IMAGE_PROVIDER_MODE?: RouterProviderMode;
+    SEEDANCE_PROVIDER_MODE?: RouterProviderMode;
     KLING_ACCESS_KEY?: string;
     KLING_SECRET_KEY?: string;
     VIDU_API_KEY?: string;
+    MULEROUTER_API_KEY?: string;
+    ROUTIN_API_KEY?: string;
+    MULERUN_CLI_LOGGED_IN?: boolean;
     endpoint_overrides?: Record<string, string>;
-    [key: string]: string | Record<string, string> | undefined;
+    [key: string]: string | boolean | Record<string, string> | undefined;
 }
 
 // R2V v2 Phase 4 — Cross-episode reconcile types

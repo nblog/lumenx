@@ -60,10 +60,13 @@
   },
   "families": {
     "gpt-image": {
-      "backend_env_key": null,
+      "backend_env_key": "GPT_IMAGE_PROVIDER_MODE",
       "credential_sources": {
         "mulerouter": [
           "MULEROUTER_API_KEY"
+        ],
+        "routin": [
+          "ROUTIN_API_KEY"
         ]
       },
       "default_backend": "mulerouter",
@@ -82,7 +85,8 @@
         "gpt-image-"
       ],
       "supported_backends": [
-        "mulerouter"
+        "mulerouter",
+        "routin"
       ],
       "supported_modalities": [
         "t2i",
@@ -90,13 +94,16 @@
       ],
       "transport": {
         "audio_input_mode": {
-          "mulerouter": "mulerouter_audio_url"
+          "mulerouter": "mulerouter_audio_url",
+          "routin": "routin_audio_url"
         },
         "image_input_mode": {
-          "mulerouter": "mulerouter_base64_image"
+          "mulerouter": "mulerouter_base64_image",
+          "routin": "openai_compatible_image"
         },
         "reference_video_input_mode": {
-          "mulerouter": "mulerouter_video_url"
+          "mulerouter": "mulerouter_video_url",
+          "routin": "routin_video_url"
         }
       }
     },
@@ -288,10 +295,13 @@
       }
     },
     "seedance": {
-      "backend_env_key": null,
+      "backend_env_key": "SEEDANCE_PROVIDER_MODE",
       "credential_sources": {
         "mulerouter": [
           "MULEROUTER_API_KEY"
+        ],
+        "routin": [
+          "ROUTIN_API_KEY"
         ]
       },
       "default_backend": "mulerouter",
@@ -313,7 +323,8 @@
         "seedance/seedance-"
       ],
       "supported_backends": [
-        "mulerouter"
+        "mulerouter",
+        "routin"
       ],
       "supported_modalities": [
         "t2v",
@@ -322,13 +333,16 @@
       ],
       "transport": {
         "audio_input_mode": {
-          "mulerouter": "mulerouter_audio_url"
+          "mulerouter": "mulerouter_audio_url",
+          "routin": "routin_audio_url"
         },
         "image_input_mode": {
-          "mulerouter": "mulerouter_base64_image"
+          "mulerouter": "mulerouter_base64_image",
+          "routin": "routin_base64_image"
         },
         "reference_video_input_mode": {
-          "mulerouter": "mulerouter_video_url"
+          "mulerouter": "mulerouter_video_url",
+          "routin": "routin_video_url"
         }
       }
     },
@@ -452,10 +466,13 @@
   },
   "model_lines": {
     "gpt-image/gpt-image-2": {
-      "backend_env_key": null,
+      "backend_env_key": "GPT_IMAGE_PROVIDER_MODE",
       "credential_sources": {
         "mulerouter": [
           "MULEROUTER_API_KEY"
+        ],
+        "routin": [
+          "ROUTIN_API_KEY"
         ]
       },
       "default_backend": "mulerouter",
@@ -485,11 +502,15 @@
       "runtime": {
         "mulerouter": {
           "gateway": "mulerouter"
+        },
+        "routin": {
+          "gateway": "routin"
         }
       },
       "status": "active",
       "supported_backends": [
-        "mulerouter"
+        "mulerouter",
+        "routin"
       ],
       "supported_modalities": [
         "t2i",
@@ -497,13 +518,16 @@
       ],
       "transport": {
         "audio_input_mode": {
-          "mulerouter": "mulerouter_audio_url"
+          "mulerouter": "mulerouter_audio_url",
+          "routin": "routin_audio_url"
         },
         "image_input_mode": {
-          "mulerouter": "mulerouter_base64_image"
+          "mulerouter": "mulerouter_base64_image",
+          "routin": "openai_compatible_image"
         },
         "reference_video_input_mode": {
-          "mulerouter": "mulerouter_video_url"
+          "mulerouter": "mulerouter_video_url",
+          "routin": "routin_video_url"
         }
       }
     },
@@ -1094,10 +1118,13 @@
       }
     },
     "seedance/seedance-2.0-video": {
-      "backend_env_key": null,
+      "backend_env_key": "SEEDANCE_PROVIDER_MODE",
       "credential_sources": {
         "mulerouter": [
           "MULEROUTER_API_KEY"
+        ],
+        "routin": [
+          "ROUTIN_API_KEY"
         ]
       },
       "default_backend": "mulerouter",
@@ -1132,11 +1159,15 @@
       "runtime": {
         "mulerouter": {
           "gateway": "mulerouter"
+        },
+        "routin": {
+          "gateway": "routin"
         }
       },
       "status": "active",
       "supported_backends": [
-        "mulerouter"
+        "mulerouter",
+        "routin"
       ],
       "supported_modalities": [
         "t2v",
@@ -1145,13 +1176,16 @@
       ],
       "transport": {
         "audio_input_mode": {
-          "mulerouter": "mulerouter_audio_url"
+          "mulerouter": "mulerouter_audio_url",
+          "routin": "routin_audio_url"
         },
         "image_input_mode": {
-          "mulerouter": "mulerouter_base64_image"
+          "mulerouter": "mulerouter_base64_image",
+          "routin": "routin_base64_image"
         },
         "reference_video_input_mode": {
-          "mulerouter": "mulerouter_video_url"
+          "mulerouter": "mulerouter_video_url",
+          "routin": "routin_video_url"
         }
       }
     },
@@ -2138,7 +2172,7 @@
   },
   "models": {
     "gpt-image-2": {
-      "backend_env_key": null,
+      "backend_env_key": "GPT_IMAGE_PROVIDER_MODE",
       "capabilities": [
         "t2i",
         "i2i"
@@ -2146,6 +2180,9 @@
       "credential_sources": {
         "mulerouter": [
           "MULEROUTER_API_KEY"
+        ],
+        "routin": [
+          "ROUTIN_API_KEY"
         ]
       },
       "default_backend": "mulerouter",
@@ -2165,6 +2202,9 @@
       "inputs": {},
       "params": {
         "negativePrompt": false,
+        "prompt": {
+          "maxLength": 4000
+        },
         "promptExtend": false,
         "quality": {
           "default": "high",
@@ -2196,17 +2236,21 @@
       ],
       "status": "active",
       "supported_backends": [
-        "mulerouter"
+        "mulerouter",
+        "routin"
       ],
       "transport": {
         "audio_input_mode": {
-          "mulerouter": "mulerouter_audio_url"
+          "mulerouter": "mulerouter_audio_url",
+          "routin": "routin_audio_url"
         },
         "image_input_mode": {
-          "mulerouter": "mulerouter_base64_image"
+          "mulerouter": "mulerouter_base64_image",
+          "routin": "openai_compatible_image"
         },
         "reference_video_input_mode": {
-          "mulerouter": "mulerouter_video_url"
+          "mulerouter": "mulerouter_video_url",
+          "routin": "routin_video_url"
         }
       },
       "ui": {
@@ -3308,13 +3352,16 @@
       }
     },
     "seedance-2.0-i2v": {
-      "backend_env_key": null,
+      "backend_env_key": "SEEDANCE_PROVIDER_MODE",
       "capabilities": [
         "i2v"
       ],
       "credential_sources": {
         "mulerouter": [
           "MULEROUTER_API_KEY"
+        ],
+        "routin": [
+          "ROUTIN_API_KEY"
         ]
       },
       "default_backend": "mulerouter",
@@ -3368,17 +3415,21 @@
       ],
       "status": "active",
       "supported_backends": [
-        "mulerouter"
+        "mulerouter",
+        "routin"
       ],
       "transport": {
         "audio_input_mode": {
-          "mulerouter": "mulerouter_audio_url"
+          "mulerouter": "mulerouter_audio_url",
+          "routin": "routin_audio_url"
         },
         "image_input_mode": {
-          "mulerouter": "mulerouter_base64_image"
+          "mulerouter": "mulerouter_base64_image",
+          "routin": "routin_base64_image"
         },
         "reference_video_input_mode": {
-          "mulerouter": "mulerouter_video_url"
+          "mulerouter": "mulerouter_video_url",
+          "routin": "routin_video_url"
         }
       },
       "ui": {
@@ -3397,13 +3448,16 @@
       }
     },
     "seedance-2.0-r2v": {
-      "backend_env_key": null,
+      "backend_env_key": "SEEDANCE_PROVIDER_MODE",
       "capabilities": [
         "r2v"
       ],
       "credential_sources": {
         "mulerouter": [
           "MULEROUTER_API_KEY"
+        ],
+        "routin": [
+          "ROUTIN_API_KEY"
         ]
       },
       "default_backend": "mulerouter",
@@ -3457,17 +3511,21 @@
       ],
       "status": "active",
       "supported_backends": [
-        "mulerouter"
+        "mulerouter",
+        "routin"
       ],
       "transport": {
         "audio_input_mode": {
-          "mulerouter": "mulerouter_audio_url"
+          "mulerouter": "mulerouter_audio_url",
+          "routin": "routin_audio_url"
         },
         "image_input_mode": {
-          "mulerouter": "mulerouter_base64_image"
+          "mulerouter": "mulerouter_base64_image",
+          "routin": "routin_base64_image"
         },
         "reference_video_input_mode": {
-          "mulerouter": "mulerouter_video_url"
+          "mulerouter": "mulerouter_video_url",
+          "routin": "routin_video_url"
         }
       },
       "ui": {
@@ -3486,13 +3544,16 @@
       }
     },
     "seedance-2.0-t2v": {
-      "backend_env_key": null,
+      "backend_env_key": "SEEDANCE_PROVIDER_MODE",
       "capabilities": [
         "t2v"
       ],
       "credential_sources": {
         "mulerouter": [
           "MULEROUTER_API_KEY"
+        ],
+        "routin": [
+          "ROUTIN_API_KEY"
         ]
       },
       "default_backend": "mulerouter",
@@ -3541,17 +3602,21 @@
       ],
       "status": "active",
       "supported_backends": [
-        "mulerouter"
+        "mulerouter",
+        "routin"
       ],
       "transport": {
         "audio_input_mode": {
-          "mulerouter": "mulerouter_audio_url"
+          "mulerouter": "mulerouter_audio_url",
+          "routin": "routin_audio_url"
         },
         "image_input_mode": {
-          "mulerouter": "mulerouter_base64_image"
+          "mulerouter": "mulerouter_base64_image",
+          "routin": "routin_base64_image"
         },
         "reference_video_input_mode": {
-          "mulerouter": "mulerouter_video_url"
+          "mulerouter": "mulerouter_video_url",
+          "routin": "routin_video_url"
         }
       },
       "ui": {
@@ -5213,7 +5278,7 @@
   },
   "modes": {
     "gpt-image/gpt-image-2#image": {
-      "backend_env_key": null,
+      "backend_env_key": "GPT_IMAGE_PROVIDER_MODE",
       "capabilities": [
         "t2i",
         "i2i"
@@ -5221,6 +5286,9 @@
       "credential_sources": {
         "mulerouter": [
           "MULEROUTER_API_KEY"
+        ],
+        "routin": [
+          "ROUTIN_API_KEY"
         ]
       },
       "default_backend": "mulerouter",
@@ -5243,6 +5311,9 @@
       "model_line_id": "gpt-image/gpt-image-2",
       "params": {
         "negativePrompt": false,
+        "prompt": {
+          "maxLength": 4000
+        },
         "promptExtend": false,
         "quality": {
           "default": "high",
@@ -5275,21 +5346,28 @@
       "runtime": {
         "mulerouter": {
           "gateway": "mulerouter"
+        },
+        "routin": {
+          "gateway": "routin"
         }
       },
       "status": "active",
       "supported_backends": [
-        "mulerouter"
+        "mulerouter",
+        "routin"
       ],
       "transport": {
         "audio_input_mode": {
-          "mulerouter": "mulerouter_audio_url"
+          "mulerouter": "mulerouter_audio_url",
+          "routin": "routin_audio_url"
         },
         "image_input_mode": {
-          "mulerouter": "mulerouter_base64_image"
+          "mulerouter": "mulerouter_base64_image",
+          "routin": "openai_compatible_image"
         },
         "reference_video_input_mode": {
-          "mulerouter": "mulerouter_video_url"
+          "mulerouter": "mulerouter_video_url",
+          "routin": "routin_video_url"
         }
       },
       "ui": {
@@ -6497,13 +6575,16 @@
       }
     },
     "seedance/seedance-2.0-video#i2v": {
-      "backend_env_key": null,
+      "backend_env_key": "SEEDANCE_PROVIDER_MODE",
       "capabilities": [
         "i2v"
       ],
       "credential_sources": {
         "mulerouter": [
           "MULEROUTER_API_KEY"
+        ],
+        "routin": [
+          "ROUTIN_API_KEY"
         ]
       },
       "default_backend": "mulerouter",
@@ -6561,21 +6642,28 @@
       "runtime": {
         "mulerouter": {
           "gateway": "mulerouter"
+        },
+        "routin": {
+          "gateway": "routin"
         }
       },
       "status": "active",
       "supported_backends": [
-        "mulerouter"
+        "mulerouter",
+        "routin"
       ],
       "transport": {
         "audio_input_mode": {
-          "mulerouter": "mulerouter_audio_url"
+          "mulerouter": "mulerouter_audio_url",
+          "routin": "routin_audio_url"
         },
         "image_input_mode": {
-          "mulerouter": "mulerouter_base64_image"
+          "mulerouter": "mulerouter_base64_image",
+          "routin": "routin_base64_image"
         },
         "reference_video_input_mode": {
-          "mulerouter": "mulerouter_video_url"
+          "mulerouter": "mulerouter_video_url",
+          "routin": "routin_video_url"
         }
       },
       "ui": {
@@ -6594,13 +6682,16 @@
       }
     },
     "seedance/seedance-2.0-video#r2v": {
-      "backend_env_key": null,
+      "backend_env_key": "SEEDANCE_PROVIDER_MODE",
       "capabilities": [
         "r2v"
       ],
       "credential_sources": {
         "mulerouter": [
           "MULEROUTER_API_KEY"
+        ],
+        "routin": [
+          "ROUTIN_API_KEY"
         ]
       },
       "default_backend": "mulerouter",
@@ -6658,21 +6749,28 @@
       "runtime": {
         "mulerouter": {
           "gateway": "mulerouter"
+        },
+        "routin": {
+          "gateway": "routin"
         }
       },
       "status": "active",
       "supported_backends": [
-        "mulerouter"
+        "mulerouter",
+        "routin"
       ],
       "transport": {
         "audio_input_mode": {
-          "mulerouter": "mulerouter_audio_url"
+          "mulerouter": "mulerouter_audio_url",
+          "routin": "routin_audio_url"
         },
         "image_input_mode": {
-          "mulerouter": "mulerouter_base64_image"
+          "mulerouter": "mulerouter_base64_image",
+          "routin": "routin_base64_image"
         },
         "reference_video_input_mode": {
-          "mulerouter": "mulerouter_video_url"
+          "mulerouter": "mulerouter_video_url",
+          "routin": "routin_video_url"
         }
       },
       "ui": {
@@ -6691,13 +6789,16 @@
       }
     },
     "seedance/seedance-2.0-video#t2v": {
-      "backend_env_key": null,
+      "backend_env_key": "SEEDANCE_PROVIDER_MODE",
       "capabilities": [
         "t2v"
       ],
       "credential_sources": {
         "mulerouter": [
           "MULEROUTER_API_KEY"
+        ],
+        "routin": [
+          "ROUTIN_API_KEY"
         ]
       },
       "default_backend": "mulerouter",
@@ -6750,21 +6851,28 @@
       "runtime": {
         "mulerouter": {
           "gateway": "mulerouter"
+        },
+        "routin": {
+          "gateway": "routin"
         }
       },
       "status": "active",
       "supported_backends": [
-        "mulerouter"
+        "mulerouter",
+        "routin"
       ],
       "transport": {
         "audio_input_mode": {
-          "mulerouter": "mulerouter_audio_url"
+          "mulerouter": "mulerouter_audio_url",
+          "routin": "routin_audio_url"
         },
         "image_input_mode": {
-          "mulerouter": "mulerouter_base64_image"
+          "mulerouter": "mulerouter_base64_image",
+          "routin": "routin_base64_image"
         },
         "reference_video_input_mode": {
-          "mulerouter": "mulerouter_video_url"
+          "mulerouter": "mulerouter_video_url",
+          "routin": "routin_video_url"
         }
       },
       "ui": {

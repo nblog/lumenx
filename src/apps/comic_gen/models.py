@@ -109,6 +109,11 @@ class ProviderBackend(str, Enum):
     VENDOR = "vendor"
 
 
+class RouterProviderMode(str, Enum):
+    MULEROUTER = "mulerouter"
+    ROUTIN = "routin"
+
+
 class ProviderRoutingConfig(BaseModel):
     KLING_PROVIDER_MODE: ProviderBackend = Field(
         ProviderBackend.DASHSCOPE,
@@ -121,6 +126,14 @@ class ProviderRoutingConfig(BaseModel):
     PIXVERSE_PROVIDER_MODE: ProviderBackend = Field(
         ProviderBackend.DASHSCOPE,
         description="Provider backend for pixverse-* models: dashscope or vendor",
+    )
+    GPT_IMAGE_PROVIDER_MODE: RouterProviderMode = Field(
+        RouterProviderMode.MULEROUTER,
+        description="Provider backend for GPT Image models: mulerouter or routin",
+    )
+    SEEDANCE_PROVIDER_MODE: RouterProviderMode = Field(
+        RouterProviderMode.MULEROUTER,
+        description="Provider backend for Seedance models: mulerouter or routin",
     )
 
 class ImageVariant(BaseModel):

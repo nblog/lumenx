@@ -47,7 +47,12 @@ def should_use_routin_image_backend(env: Optional[Mapping[str, str]] = None) -> 
     """Resolve whether GPT Image requests should use Routin."""
     env_map = env or os.environ
     mode = _env_mode(
-        ("ROUTIN_IMAGE_PROVIDER", "GPT_IMAGE_PROVIDER", "OPENAI_IMAGE_PROVIDER"),
+        (
+            "GPT_IMAGE_PROVIDER_MODE",
+            "ROUTIN_IMAGE_PROVIDER",
+            "GPT_IMAGE_PROVIDER",
+            "OPENAI_IMAGE_PROVIDER",
+        ),
         env=env_map,
     )
     if mode in {"routin", "routinai"}:
@@ -71,7 +76,7 @@ def should_use_routin_video_backend(
         return True
 
     mode = _env_mode(
-        ("ROUTIN_VIDEO_PROVIDER", "SEEDANCE_PROVIDER", "SEEDANCE_PROVIDER_MODE"),
+        ("SEEDANCE_PROVIDER_MODE", "ROUTIN_VIDEO_PROVIDER", "SEEDANCE_PROVIDER"),
         env=env_map,
     )
     if mode in {"routin", "routinai"}:

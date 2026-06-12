@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Save, ChevronDown, ChevronRight, Loader2, Key } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { api, type EnvConfigPayload, type ProviderMode } from "@/lib/api";
+import { api, type EnvConfigPayload, type ProviderMode, type RouterProviderMode } from "@/lib/api";
 
 interface EnvConfigDialogProps {
   isOpen: boolean;
@@ -22,10 +22,13 @@ type EnvConfig = EnvConfigPayload & {
   KLING_PROVIDER_MODE: ProviderMode;
   VIDU_PROVIDER_MODE: ProviderMode;
   PIXVERSE_PROVIDER_MODE: ProviderMode;
+  GPT_IMAGE_PROVIDER_MODE: RouterProviderMode;
+  SEEDANCE_PROVIDER_MODE: RouterProviderMode;
   KLING_ACCESS_KEY: string;
   KLING_SECRET_KEY: string;
   VIDU_API_KEY: string;
   MULEROUTER_API_KEY: string;
+  ROUTIN_API_KEY: string;
   MULERUN_CLI_LOGGED_IN?: boolean;
   endpoint_overrides: Record<string, string>;
 };
@@ -47,14 +50,20 @@ const DEFAULT_CONFIG: EnvConfig = {
   KLING_PROVIDER_MODE: "dashscope",
   VIDU_PROVIDER_MODE: "dashscope",
   PIXVERSE_PROVIDER_MODE: "dashscope",
+  GPT_IMAGE_PROVIDER_MODE: "mulerouter",
+  SEEDANCE_PROVIDER_MODE: "mulerouter",
   KLING_ACCESS_KEY: "",
   KLING_SECRET_KEY: "",
   VIDU_API_KEY: "",
   MULEROUTER_API_KEY: "",
+  ROUTIN_API_KEY: "",
   endpoint_overrides: {},
 };
 
 const normalizeProviderMode = (mode?: string): ProviderMode => (mode === "vendor" ? "vendor" : "dashscope");
+const normalizeRouterProviderMode = (mode?: string): RouterProviderMode => (
+  mode === "routin" ? "routin" : "mulerouter"
+);
 
 const normalizeEnvConfig = (existing: EnvConfig, data?: EnvConfigPayload): EnvConfig => ({
   ...existing,
@@ -62,6 +71,12 @@ const normalizeEnvConfig = (existing: EnvConfig, data?: EnvConfigPayload): EnvCo
   KLING_PROVIDER_MODE: normalizeProviderMode(data?.KLING_PROVIDER_MODE ?? existing.KLING_PROVIDER_MODE),
   VIDU_PROVIDER_MODE: normalizeProviderMode(data?.VIDU_PROVIDER_MODE ?? existing.VIDU_PROVIDER_MODE),
   PIXVERSE_PROVIDER_MODE: normalizeProviderMode(data?.PIXVERSE_PROVIDER_MODE ?? existing.PIXVERSE_PROVIDER_MODE),
+  GPT_IMAGE_PROVIDER_MODE: normalizeRouterProviderMode(
+    data?.GPT_IMAGE_PROVIDER_MODE ?? existing.GPT_IMAGE_PROVIDER_MODE
+  ),
+  SEEDANCE_PROVIDER_MODE: normalizeRouterProviderMode(
+    data?.SEEDANCE_PROVIDER_MODE ?? existing.SEEDANCE_PROVIDER_MODE
+  ),
   endpoint_overrides: data?.endpoint_overrides ?? existing.endpoint_overrides ?? {},
 });
 
@@ -81,6 +96,12 @@ const getValidationErrors = (env: EnvConfig): string[] => {
   }
   if (env.VIDU_PROVIDER_MODE === "vendor" && !env.VIDU_API_KEY?.trim()) {
     errors.push("Vidu API Key (vendor mode)");
+  }
+  if (
+    (env.GPT_IMAGE_PROVIDER_MODE === "routin" || env.SEEDANCE_PROVIDER_MODE === "routin")
+    && !env.ROUTIN_API_KEY?.trim()
+  ) {
+    errors.push("Routin API Key (Routin provider mode)");
   }
 
   return errors;
@@ -446,6 +467,58 @@ export default function EnvConfigDialog({ isOpen, onClose, isRequired = false }:
                       <p className="text-[11px] text-green-400 mt-1">✓ MuleRun CLI 已登录，无需手动填写</p>
                     )}
                   </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="space-y-2">
+                      <label className="block text-xs text-text-secondary">GPT Image Provider</label>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleChange("GPT_IMAGE_PROVIDER_MODE", "mulerouter")}
+                          className={modeButtonClass(config.GPT_IMAGE_PROVIDER_MODE === "mulerouter")}
+                        >
+                          MuleRouter
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleChange("GPT_IMAGE_PROVIDER_MODE", "routin")}
+                          className={modeButtonClass(config.GPT_IMAGE_PROVIDER_MODE === "routin")}
+                        >
+                          Routin
+                        </button>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <label className="block text-xs text-text-secondary">Seedance Provider</label>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleChange("SEEDANCE_PROVIDER_MODE", "mulerouter")}
+                          className={modeButtonClass(config.SEEDANCE_PROVIDER_MODE === "mulerouter")}
+                        >
+                          MuleRouter
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleChange("SEEDANCE_PROVIDER_MODE", "routin")}
+                          className={modeButtonClass(config.SEEDANCE_PROVIDER_MODE === "routin")}
+                        >
+                          Routin
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  {(config.GPT_IMAGE_PROVIDER_MODE === "routin" || config.SEEDANCE_PROVIDER_MODE === "routin") && (
+                    <div>
+                      <label className="block text-xs text-text-secondary mb-1">Routin API Key</label>
+                      <input
+                        type="password"
+                        value={config.ROUTIN_API_KEY}
+                        onChange={(e) => handleChange("ROUTIN_API_KEY", e.target.value)}
+                        placeholder="ak-..."
+                        className={inputClass}
+                      />
+                    </div>
+                  )}
                   <details className="group">
                     <summary className="text-xs text-primary cursor-pointer hover:underline flex items-center gap-1">
                       <svg className="w-3 h-3 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>

@@ -70,6 +70,7 @@ class TestRoutinImageModel:
     """Covers the Routin image adapter without importing the OpenAI SDK."""
 
     def test_routin_image_backend_selection_and_config(self, monkeypatch):
+        monkeypatch.setenv("GPT_IMAGE_PROVIDER_MODE", "routin")
         monkeypatch.setenv("ROUTIN_API_KEY", "ak-test")
         monkeypatch.delenv("MULEROUTER_API_KEY", raising=False)
         monkeypatch.delenv("OPENAI_API_KEY", raising=False)
@@ -80,6 +81,23 @@ class TestRoutinImageModel:
         model = RoutinImageModel({})
         assert model.api_key == "ak-test"
         assert model.base_url == "https://api.routin.ai/v1"
+
+    def test_image_provider_mode_takes_precedence_over_legacy_provider(self):
+        env = {
+            "GPT_IMAGE_PROVIDER_MODE": "mulerouter",
+            "GPT_IMAGE_PROVIDER": "routin",
+            "ROUTIN_API_KEY": "ak-test",
+        }
+
+        assert should_use_routin_image_backend(env) is False
+
+    def test_legacy_gpt_image_provider_still_routes_to_routin(self):
+        env = {
+            "GPT_IMAGE_PROVIDER": "routin",
+            "ROUTIN_API_KEY": "ak-test",
+        }
+
+        assert should_use_routin_image_backend(env) is True
 
 
 class TestRoutinVideoModel:
@@ -143,15 +161,32 @@ class TestRoutinVideoModel:
         assert body["content"][1]["image_url"]["url"].startswith("data:image/png;base64,")
 
     def test_backend_selection_prefers_routin_when_configured(self, monkeypatch):
-        monkeypatch.setenv("SEEDANCE_PROVIDER", "routin")
+        monkeypatch.setenv("SEEDANCE_PROVIDER_MODE", "routin")
         monkeypatch.setenv("ROUTIN_API_KEY", "ak-test")
         monkeypatch.setenv("MULEROUTER_API_KEY", "muk-test")
 
         assert should_use_routin_video_backend("seedance-2.0-i2v")
 
+    def test_video_provider_mode_takes_precedence_over_legacy_provider(self):
+        env = {
+            "SEEDANCE_PROVIDER_MODE": "mulerouter",
+            "SEEDANCE_PROVIDER": "routin",
+            "ROUTIN_API_KEY": "ak-test",
+        }
+
+        assert should_use_routin_video_backend("seedance-2.0-i2v", env=env) is False
+
+    def test_legacy_seedance_provider_still_routes_to_routin(self):
+        env = {
+            "SEEDANCE_PROVIDER": "routin",
+            "ROUTIN_API_KEY": "ak-test",
+        }
+
+        assert should_use_routin_video_backend("seedance-2.0-i2v", env=env) is True
+
 
 def test_pipeline_routes_seedance_to_routin_adapter(monkeypatch):
-    monkeypatch.setenv("SEEDANCE_PROVIDER", "routin")
+    monkeypatch.setenv("SEEDANCE_PROVIDER_MODE", "routin")
     monkeypatch.setenv("ROUTIN_API_KEY", "ak-test")
 
     task = VideoTask(

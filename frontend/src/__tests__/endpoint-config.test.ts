@@ -8,6 +8,7 @@
 import { describe, it, expect } from "vitest";
 
 type ProviderMode = "dashscope" | "vendor";
+type RouterProviderMode = "mulerouter" | "routin";
 
 interface EnvConfig {
   DASHSCOPE_API_KEY: string;
@@ -19,9 +20,12 @@ interface EnvConfig {
   KLING_PROVIDER_MODE: ProviderMode;
   VIDU_PROVIDER_MODE: ProviderMode;
   PIXVERSE_PROVIDER_MODE: ProviderMode;
+  GPT_IMAGE_PROVIDER_MODE: RouterProviderMode;
+  SEEDANCE_PROVIDER_MODE: RouterProviderMode;
   KLING_ACCESS_KEY: string;
   KLING_SECRET_KEY: string;
   VIDU_API_KEY: string;
+  ROUTIN_API_KEY: string;
   endpoint_overrides: Record<string, string>;
   [key: string]: string | Record<string, string>;
 }
@@ -42,14 +46,21 @@ const DEFAULT_CONFIG: EnvConfig = {
   KLING_PROVIDER_MODE: "dashscope",
   VIDU_PROVIDER_MODE: "dashscope",
   PIXVERSE_PROVIDER_MODE: "dashscope",
+  GPT_IMAGE_PROVIDER_MODE: "mulerouter",
+  SEEDANCE_PROVIDER_MODE: "mulerouter",
   KLING_ACCESS_KEY: "",
   KLING_SECRET_KEY: "",
   VIDU_API_KEY: "",
+  ROUTIN_API_KEY: "",
   endpoint_overrides: {},
 };
 
 function normalizeProviderMode(mode?: string): ProviderMode {
   return mode === "vendor" ? "vendor" : "dashscope";
+}
+
+function normalizeRouterProviderMode(mode?: string): RouterProviderMode {
+  return mode === "routin" ? "routin" : "mulerouter";
 }
 
 /** Mirrors validateRequiredFields() after Task 8 */
@@ -66,6 +77,13 @@ function validateRequiredFields(config: EnvConfig): boolean {
   if (config.VIDU_PROVIDER_MODE === "vendor") {
     const viduApiKey = config.VIDU_API_KEY?.trim();
     if (!viduApiKey) return false;
+  }
+
+  if (
+    (config.GPT_IMAGE_PROVIDER_MODE === "routin" || config.SEEDANCE_PROVIDER_MODE === "routin")
+    && !config.ROUTIN_API_KEY?.trim()
+  ) {
+    return false;
   }
 
   return true;
@@ -96,6 +114,14 @@ function normalizeApiResponse(existing: EnvConfig, data: { [key: string]: unknow
     typeof data.PIXVERSE_PROVIDER_MODE === "string"
       ? data.PIXVERSE_PROVIDER_MODE
       : existing.PIXVERSE_PROVIDER_MODE;
+  const gptImageMode =
+    typeof data.GPT_IMAGE_PROVIDER_MODE === "string"
+      ? data.GPT_IMAGE_PROVIDER_MODE
+      : existing.GPT_IMAGE_PROVIDER_MODE;
+  const seedanceMode =
+    typeof data.SEEDANCE_PROVIDER_MODE === "string"
+      ? data.SEEDANCE_PROVIDER_MODE
+      : existing.SEEDANCE_PROVIDER_MODE;
 
   const endpointOverrides =
     typeof data.endpoint_overrides === "object" && data.endpoint_overrides !== null
@@ -108,6 +134,8 @@ function normalizeApiResponse(existing: EnvConfig, data: { [key: string]: unknow
     KLING_PROVIDER_MODE: normalizeProviderMode(klingMode),
     VIDU_PROVIDER_MODE: normalizeProviderMode(viduMode),
     PIXVERSE_PROVIDER_MODE: normalizeProviderMode(pixverseMode),
+    GPT_IMAGE_PROVIDER_MODE: normalizeRouterProviderMode(gptImageMode),
+    SEEDANCE_PROVIDER_MODE: normalizeRouterProviderMode(seedanceMode),
     endpoint_overrides: endpointOverrides,
   };
 }
@@ -265,22 +293,29 @@ describe("normalizeApiResponse", () => {
       KLING_PROVIDER_MODE: "vendor",
       VIDU_PROVIDER_MODE: "vendor",
       PIXVERSE_PROVIDER_MODE: "dashscope",
+      GPT_IMAGE_PROVIDER_MODE: "routin",
+      SEEDANCE_PROVIDER_MODE: "mulerouter",
       endpoint_overrides: { KLING_BASE_URL: "https://custom-kling.example.com" },
     };
     const result = normalizeApiResponse(DEFAULT_CONFIG, apiData);
     expect(result.KLING_PROVIDER_MODE).toBe("vendor");
     expect(result.VIDU_PROVIDER_MODE).toBe("vendor");
+    expect(result.GPT_IMAGE_PROVIDER_MODE).toBe("routin");
+    expect(result.SEEDANCE_PROVIDER_MODE).toBe("mulerouter");
     expect(result.endpoint_overrides).toEqual({ KLING_BASE_URL: "https://custom-kling.example.com" });
   });
 
   it("falls back missing or invalid provider modes to dashscope", () => {
     const result = normalizeApiResponse(DEFAULT_CONFIG, {
       KLING_PROVIDER_MODE: "unexpected-value",
+      GPT_IMAGE_PROVIDER_MODE: "unexpected-value",
       endpoint_overrides: {},
     });
     expect(result.KLING_PROVIDER_MODE).toBe("dashscope");
     expect(result.VIDU_PROVIDER_MODE).toBe("dashscope");
     expect(result.PIXVERSE_PROVIDER_MODE).toBe("dashscope");
+    expect(result.GPT_IMAGE_PROVIDER_MODE).toBe("mulerouter");
+    expect(result.SEEDANCE_PROVIDER_MODE).toBe("mulerouter");
   });
 
   it("preserves existing endpoint overrides when API omits endpoint_overrides", () => {
@@ -311,5 +346,20 @@ describe("computeCanClose", () => {
       KLING_PROVIDER_MODE: "vendor" as const,
     };
     expect(computeCanClose(true, invalid)).toBe(false);
+  });
+
+  it("blocks closing required dialog in Routin mode when Routin key is missing", () => {
+    const invalid = {
+      ...DEFAULT_CONFIG,
+      DASHSCOPE_API_KEY: "sk-test",
+      GPT_IMAGE_PROVIDER_MODE: "routin" as const,
+    };
+    const valid = {
+      ...invalid,
+      ROUTIN_API_KEY: "ak-test",
+    };
+
+    expect(computeCanClose(true, invalid)).toBe(false);
+    expect(computeCanClose(true, valid)).toBe(true);
   });
 });

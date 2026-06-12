@@ -6,10 +6,14 @@ routing_prefixes:
   - seedance/seedance-
 supported_backends:
   - mulerouter
+  - routin
 default_backend: mulerouter
+backend_env_key: SEEDANCE_PROVIDER_MODE
 credential_sources:
   mulerouter:
     - MULEROUTER_API_KEY
+  routin:
+    - ROUTIN_API_KEY
 supported_modalities:
   - t2v
   - i2v
@@ -20,10 +24,13 @@ docs:
 transport:
   image_input_mode:
     mulerouter: mulerouter_base64_image
+    routin: routin_base64_image
   audio_input_mode:
     mulerouter: mulerouter_audio_url
+    routin: routin_audio_url
   reference_video_input_mode:
     mulerouter: mulerouter_video_url
+    routin: routin_video_url
 models:
   - id: seedance/seedance-2.0-video
     display_name: Seedance 2.0
@@ -36,6 +43,8 @@ models:
     runtime:
       mulerouter:
         gateway: mulerouter
+      routin:
+        gateway: routin
     modes:
       t2v:
         legacy_id: seedance-2.0-t2v

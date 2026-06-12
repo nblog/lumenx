@@ -51,13 +51,8 @@ class TestModelCatalog:
         assert "viduq3-pro-i2v" in models
         assert "pixverse-v4-i2v" in models
 
-        assert models["wan2.6-i2v"]["ui"]["visible_in"] == [
-            "project_settings",
-            "series_settings",
-            "video_sidebar",
-            "global_settings",
-        ]
-        assert models["wan2.6-r2v"]["status"] == "hidden"
+        assert models["wan2.6-i2v"]["ui"]["visible_in"] == []
+        assert models["wan2.6-r2v"]["status"] == "deprecated"
         assert models["wan2.6-r2v"]["ui"]["visible_in"] == []
 
     def test_repo_catalog_emits_additive_mode_aware_sections(self):
@@ -128,9 +123,13 @@ class TestModelCatalog:
         assert "kling-" in family_map
         assert "vidu" in family_map
         assert "pixverse-" in family_map
+        assert "gpt-image-" in family_map
+        assert "seedance-2.0-" in family_map
 
         assert family_map["kling-"].backend_env_key == "KLING_PROVIDER_MODE"
         assert family_map["vidu"].backend_env_key == "VIDU_PROVIDER_MODE"
+        assert family_map["gpt-image-"].backend_env_key == "GPT_IMAGE_PROVIDER_MODE"
+        assert family_map["seedance-2.0-"].backend_env_key == "SEEDANCE_PROVIDER_MODE"
         # Pixverse has no vendor backend yet — all pixverse routing
         # currently goes through dashscope, so no PROVIDER_MODE env
         # switch is wired in the catalog. Document the current state.

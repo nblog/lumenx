@@ -1,4 +1,4 @@
-from src.apps.comic_gen.models import ProviderBackend, ProviderRoutingConfig
+from src.apps.comic_gen.models import ProviderBackend, ProviderRoutingConfig, RouterProviderMode
 from src.utils.provider_registry import ProviderFamilyConfig, ProviderRegistry, get_default_provider_registry
 
 
@@ -21,6 +21,26 @@ class TestProviderRegistryRouting:
 
         assert registry.resolve_backend("vidu2.0") == "dashscope"
         assert registry.resolve_backend("vidu2.0", env={"VIDU_PROVIDER_MODE": ""}) == "dashscope"
+
+    def test_gpt_image_and_seedance_default_to_mulerouter_with_routin_override(self):
+        registry = get_default_provider_registry()
+
+        assert registry.resolve_backend("gpt-image-2") == "mulerouter"
+        assert registry.resolve_backend("seedance-2.0-i2v") == "mulerouter"
+        assert (
+            registry.resolve_backend(
+                "gpt-image-2",
+                env={"GPT_IMAGE_PROVIDER_MODE": "routin"},
+            )
+            == "routin"
+        )
+        assert (
+            registry.resolve_backend(
+                "seedance-2.0-i2v",
+                env={"SEEDANCE_PROVIDER_MODE": "routin"},
+            )
+            == "routin"
+        )
 
     def test_pixverse_defaults_to_dashscope_when_mode_is_unset(self):
         registry = get_default_provider_registry()
@@ -99,14 +119,20 @@ class TestProviderRoutingConfig:
         assert config.KLING_PROVIDER_MODE == ProviderBackend.DASHSCOPE
         assert config.VIDU_PROVIDER_MODE == ProviderBackend.DASHSCOPE
         assert config.PIXVERSE_PROVIDER_MODE == ProviderBackend.DASHSCOPE
+        assert config.GPT_IMAGE_PROVIDER_MODE == RouterProviderMode.MULEROUTER
+        assert config.SEEDANCE_PROVIDER_MODE == RouterProviderMode.MULEROUTER
 
     def test_provider_modes_accept_vendor_override(self):
         config = ProviderRoutingConfig(
             KLING_PROVIDER_MODE="vendor",
             VIDU_PROVIDER_MODE="vendor",
             PIXVERSE_PROVIDER_MODE="vendor",
+            GPT_IMAGE_PROVIDER_MODE="routin",
+            SEEDANCE_PROVIDER_MODE="routin",
         )
 
         assert config.KLING_PROVIDER_MODE == ProviderBackend.VENDOR
         assert config.VIDU_PROVIDER_MODE == ProviderBackend.VENDOR
         assert config.PIXVERSE_PROVIDER_MODE == ProviderBackend.VENDOR
+        assert config.GPT_IMAGE_PROVIDER_MODE == RouterProviderMode.ROUTIN
+        assert config.SEEDANCE_PROVIDER_MODE == RouterProviderMode.ROUTIN
